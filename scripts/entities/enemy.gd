@@ -48,6 +48,7 @@ signal on_wander_finished
 # ─── Exported Variables ──────────────────────────────────────────────────────
 ## The stats and parameters specific to this enemy.
 @export var enemy_params: EnemyParams
+@export var enemy_crowd_control: AttackSkill.CrowdControl = AttackSkill.CrowdControl.none
 
 # ─── Public Variables ────────────────────────────────────────────────────────
 ## The scene instantiated when the enemy drops an item.
@@ -76,6 +77,11 @@ var current_timescale: float = 0.5
 
 var selected: bool = false
 
+var evasion: float = 0.0
+var accuracy: float = 0.0
+var critical_chance: float = 0.0
+var critical_damage: float = 0.0
+
 # ─── OnReady Variables ───────────────────────────────────────────────────────
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent
 @onready var wander_cd: Timer = $WanderCD
@@ -103,6 +109,67 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 # ─── Public Methods ──────────────────────────────────────────────────────────
+func apply_crowd_control_effect(_duration: float, _effect: AttackSkill.CrowdControl, _enemy: Enemy):
+	if not _enemy == self:
+		return
+	
+	enemy_crowd_control = _effect
+	match enemy_crowd_control:
+			
+		AttackSkill.CrowdControl.silence:
+			pass
+		AttackSkill.CrowdControl.bind:
+			speed = 0
+			await get_tree().create_timer(_duration).timeout
+			speed = enemy_params.speed
+			return
+
+		AttackSkill.CrowdControl.bleeding:
+			var _action:= func(): 
+				current_health = max((current_health - current_health * 0.05), 0)
+				_set_hp_progress_bar_value(current_health)
+			
+			await attack_skill_continious_counting(_duration, _action)
+
+		AttackSkill.CrowdControl.blind:
+			accuracy = max((accuracy - accuracy * 0.7), 0)
+			await get_tree().create_timer(_duration).timeout
+			accuracy = enemy_params.accuracy
+			return
+
+		AttackSkill.CrowdControl.slow:
+			speed = max((speed - speed * 0.7), 0)
+			await get_tree().create_timer(_duration).timeout
+			speed = enemy_params.speed
+			return
+
+		AttackSkill.CrowdControl.none:
+			pass
+
+		_:
+			printerr("this effects not in the crowd controll dictionary")
+
+
+func attack_skill_continious_counting( _duration: float, _action: Callable = func(): pass):
+	# Base case: ila wsalna l 0, 7bes
+	if _duration <= 0:
+		return
+
+	# Ila kan action valid, nfeddo
+	if _action.is_valid():
+		_action.call()
+
+	# Tsennaw l-timer
+	await get_tree().create_timer(1.0).timeout
+
+	# Mohim: ila t7yed had node mn scene wla t-queue_free() f had l-we9t,
+	# had l-line katmna3 error "Resumed after yield, but class instance is gone"
+	if not is_inside_tree():
+		return
+
+	# 3awed 3eyyet l-nfss function b _duration - 1
+	await attack_skill_continious_counting(_duration - 1, _action)
+
 ## Applies damage to the character.
 func take_damage(hit_data: Dictionary) -> void:
 	var _hit = hit_data.get("hit")
@@ -194,6 +261,11 @@ func _load_params() -> void:
 	enemy_level = enemy_params.enemy_level
 	enemy_rank = enemy_params.enemy_rank
 	base_attack_anim_duration = enemy_params.base_attack_anim_duration
+
+	evasion = enemy_params.evasion
+	accuracy = enemy_params.accuracy
+	critical_chance = enemy_params.critical_chance
+	critical_damage = enemy_params.critical_damage
 
 	_apply_progression_scaling()
 	_initialize_enemy_stats(max_health, enemy_params.enemy_avatar)

@@ -24,11 +24,9 @@ enum TargetType {
 
 #Crowd Control Damage
 enum CrowdControl {
-	stun, #(صعق / شلل)
 	silence, #(إسكات)
 	bind, #(تثبيت فالمكان)
 	bleeding,# (نزيف)
-	burn, #(احتراق),
 	blind, #(عمى مؤقت)
 	slow, #(إبطاء السرعة),
 	none
@@ -52,11 +50,11 @@ func can_cast_skill() -> bool:
 
 func get_value() -> Dictionary:
 	var idx = clampi(level - 1, 0, damage.size() - 1)
-	#return damage[idx] if not damage.is_empty() else 0.0
 	return {
 		'value': damage[idx] if not damage.is_empty() else 0.0,
-		'stat_type': "",
-		"active_scene": load_active_scene()
+		'cc_effect': cc_effect,
+		'cc_duration': cc_duration,
+		"active_scene": load_active_scene(),
 	}
 
 func load_active_scene():

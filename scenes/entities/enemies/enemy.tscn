@@ -34,6 +34,7 @@ collision_mask = 0
 input_pickable = true
 script = ExtResource("2_gflvi")
 enemy_params = null
+enemy_crowd_control = 7
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="." index="0" unique_id=484183233]
 position = Vector2(0, -37)

@@ -28,5 +28,11 @@ func _on_area_entered(area: Area2D) -> void:
 	if area.name == "Hurtbox" and target_node.is_in_group("enemy"):
 		var evasion = target_node.get_evasion()
 		var hit_data: Dictionary = _get_attack_damage(evasion)
-		target_node.take_damage(hit_data)
+		if hit_data['hit']:
+			var dic = skill.get_value()
+			var cc_duration = dic["cc_duration"]
+			var cc_effect = dic["cc_effect"]
+			print("🔍 [arrow_volley_attack_skill - ", get_stack()[0].function, "] cc_effect: ", cc_effect)
+			target_node.apply_crowd_control_effect(cc_duration, cc_effect, target_node)
+			target_node.take_damage(hit_data)
 	pass # Replace with function body.

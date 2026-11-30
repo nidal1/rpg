@@ -148,11 +148,9 @@ func _parse_passive_skill(data: Dictionary) -> PassiveSkill:
 
 func _string_to_cc_enum(cc_name: String) -> AttackSkill.CrowdControl:
 	match cc_name:
-		"stun": return AttackSkill.CrowdControl.stun
 		"silence": return AttackSkill.CrowdControl.silence
 		"bind": return AttackSkill.CrowdControl.bind
 		"bleeding": return AttackSkill.CrowdControl.bleeding
-		"burn": return AttackSkill.CrowdControl.burn
 		"blind": return AttackSkill.CrowdControl.blind
 		"slow": return AttackSkill.CrowdControl.slow
 		_: return AttackSkill.CrowdControl.none

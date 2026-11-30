@@ -13,6 +13,11 @@ class_name EnemyParams
 @export var base_attack_anim_duration: float = 1.0: set = set_base_attack_anim_duration, get = get_base_attack_anim_duration
 @export var defense: float = 0.0: set = set_defense, get = get_defense
 @export var resistance: float = 0.0: set = set_resistance, get = get_resistance
+@export var evasion: float = 0.0: set = set_evasion, get = get_evasion
+@export var accuracy: float = 0.0: set = set_accuracy, get = get_accuracy
+@export var critical_chance: float = 0.0: set = set_critical_chance, get = get_critical_chance
+@export var critical_damage: float = 0.0: set = set_critical_damage, get = get_critical_damage
+
 @export var custom_db_item_objects: Array[DataItem] = []: set = set_custom_db_item_objects, get = get_custom_db_item_objects
 
 
@@ -101,6 +106,29 @@ func set_resistance(value: float) -> void:
 func get_resistance() -> float:
 	return resistance
 
+func set_evasion(value: float) -> void:
+	evasion = max(0.0, value)
+
+func get_evasion() -> float:
+	return evasion
+
+func set_accuracy(value: float) -> void:
+	accuracy = max(0.0, value)
+
+func get_accuracy() -> float:
+	return accuracy
+
+func set_critical_chance(value: float) -> void:
+	critical_chance = max(0.0, value)
+
+func get_critical_chance() -> float:
+	return critical_chance
+
+func set_critical_damage(value: float) -> void:
+	critical_damage = max(0.0, value)
+
+func get_critical_damage() -> float:
+	return critical_damage
 
 func set_custom_db_item_objects(value: Array[DataItem]) -> void:
 	custom_db_item_objects = value

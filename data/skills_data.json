@@ -87,7 +87,7 @@
 						30.0,
 						45.0
 					],
-					"cc_effect": "stun",
+					"cc_effect": "bind",
 					"cc_duration": 2.0,
 					"icon_path": "res://assets/sprites/skills/tank_shield_bash.png",
 					"active_scene_path": ""
@@ -117,8 +117,8 @@
 						60.0,
 						80.0
 					],
-					"cc_effect": "none",
-					"cc_duration": 0.0,
+					"cc_effect": "silence",
+					"cc_duration": 3.5,
 					"icon_path": "res://assets/sprites/skills/tank_ground_slam.png",
 					"active_scene_path": ""
 				}
@@ -411,7 +411,7 @@
 						75.0,
 						105.0
 					],
-					"cc_effect": "burn",
+					"cc_effect": "bleeding",
 					"cc_duration": 4.0,
 					"icon_path": "res://assets/sprites/skills/mage_fireball_aoe.png",
 					"active_scene_path": ""
