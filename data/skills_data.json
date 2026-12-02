@@ -554,7 +554,7 @@
 					"cc_effect": "slow",
 					"cc_duration": 3.0,
 					"icon_path": "res://assets/sprites/skills/archer_frost_arrow.png",
-					"active_scene_path": ""
+					"active_scene_path": "res://scenes/entities/skills/frost_arrow_attack_skill.tscn"
 				},
 				{
 					"skill_id": "archer_volley",
