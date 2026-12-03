@@ -1,58 +1,29 @@
 [gd_scene format=3 uid="uid://xj6c6nxa2gcj"]
 
-[ext_resource type="Texture2D" uid="uid://b1fh3ck8fwwql" path="res://assets/sprites/player/Blue Units/Archer/Arrow.png" id="1_qw307"]
 [ext_resource type="Script" uid="uid://dwhuveprbql11" path="res://scripts/entities/frost_arrow_attack_skill.gd" id="1_upycf"]
+[ext_resource type="SpriteFrames" uid="uid://cirsuwrgxv13v" path="res://resources/skills/new_sprite_frames.tres" id="2_upycf"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_upycf"]
 radius = 9.0
 
 [node name="FrostArrowAttackSkill" type="Area2D" unique_id=768264854]
+y_sort_enabled = true
 collision_layer = 8
 collision_mask = 64
 monitoring = false
 monitorable = false
 script = ExtResource("1_upycf")
 
-[node name="ArrowParticle" type="CPUParticles2D" parent="." unique_id=1106434911]
-z_index = 1
-emitting = false
-amount = 1
-texture = ExtResource("1_qw307")
-lifetime = 0.3
-one_shot = true
-emission_shape = 4
-emission_points = PackedVector2Array(-200, -200)
-emission_colors = PackedColorArray()
-direction = Vector2(45, 45)
-spread = 0.0
-gravity = Vector2(0, 0)
-initial_velocity_min = 1000.0
-initial_velocity_max = 1000.0
-angle_min = -45.0
-angle_max = -45.0
-color = Color(0.49372923, 0.65681404, 1, 1)
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1622852308]
 shape = SubResource("CircleShape2D_upycf")
+debug_color = Color(1, 1, 0, 0.41960785)
 
-[node name="ColliderParticle" type="CPUParticles2D" parent="." unique_id=575003858]
+[node name="VfxAnimation" type="AnimatedSprite2D" parent="." unique_id=166077872]
 z_index = 1
-emitting = false
-amount = 80
-lifetime = 0.5
-one_shot = true
-randomness = 0.5
-lifetime_randomness = 1.0
-draw_order = 1
-direction = Vector2(-45, -45)
-gravity = Vector2(0, 0)
-initial_velocity_min = 150.0
-initial_velocity_max = 200.0
-angular_velocity_min = 50.0
-angular_velocity_max = 100.0
-scale_amount_max = 3.0
-split_scale = true
-scale_curve_x = null
-scale_curve_y = null
+position = Vector2(-66, 0)
+sprite_frames = ExtResource("2_upycf")
+animation = &"frost_arrow"
+frame = 20
+frame_progress = 1.0
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]
