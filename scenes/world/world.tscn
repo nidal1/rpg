@@ -68,12 +68,13 @@ price = 120
 grid_coordinate = Vector2(3, 0)
 
 [node name="World" type="Node2D" unique_id=1899529680]
-z_as_relative = false
 y_sort_enabled = true
 
 [node name="Reikeuseu" parent="." unique_id=1924322231 instance=ExtResource("1_dlabj")]
+z_as_relative = true
 
 [node name="PlayerInstancier" parent="." unique_id=1605576321 instance=ExtResource("1_mxkvs")]
+y_sort_enabled = true
 position = Vector2(1499, 1953)
 instance_position = Vector2(2351, 1179)
 
@@ -82,6 +83,7 @@ instance_position = Vector2(2351, 1179)
 [node name="InGameUI" parent="CanvasLayer" unique_id=995481230 instance=ExtResource("4_6m72w")]
 
 [node name="EnemiesAreas" type="Node2D" parent="." unique_id=1858111436]
+y_sort_enabled = true
 
 [node name="EnemiesSpawner" parent="EnemiesAreas" unique_id=1617310678 instance=ExtResource("3_1fp7r")]
 position = Vector2(2501, 1586)
