@@ -1,5 +1,31 @@
 # CLAUDE.md — 2D Action RPG (Godot 4)
 
+## Table of Contents
+
+| # | Section | What it covers |
+| :-- | :--- | :--- |
+| 1 | **Project Overview** | Theme, scope, engine version, viewport, renderer, physics. |
+| 2 | **Tech Stack & Commands** | Engine, physics, collision strategy, pathfinding, how to run. |
+| 3 | **Input Actions** | Keyboard bindings declared in `project.godot`. |
+| 4 | **Architecture & Class Hierarchy** | Scene and script inheritance trees, class-loading pattern. |
+| 5 | **Node-Based State Machine** | `StateMachine`/`State` contract and the player/enemy state tables. |
+| 6 | **Dynamic Gameplay Systems** | Targeting, loot, inventory, equipment, gems, tooltips, projectiles, spawner, stats, progression. |
+| 7 | **Global Autoloads (Singletons)** | `EventBus` signal catalogue and every autoload's responsibilities. |
+| 8 | **Project Folder Structure** | Annotated `res://` tree for assets, scenes, scripts, resources. |
+| 9 | **Data Files** | JSON item/skill databases and which code reads them. |
+| 10 | **Physics Layers & Collision Settings** | Physics and navigation layers plus hitbox/hurtbox masks. |
+| 11 | **Node Groups** | Global groups registered in `project.godot` and their consumers. |
+| 12 | **Resource Schemas** | `CharacterClass`, `CharacterStats`, `AttackData`, `EnemyParams`, item hierarchy. |
+| 13 | **HUD / UI Architecture** | Tabs, potion slots, loot overlay, tooltip popups, `StatsUI` wiring. |
+| 14 | **Game Execution Flow** | Boot order, player creation, per-frame work, combat, damage, save/load. |
+| 15 | **Coding Conventions** | Script file layout, section headers, virtual override table. |
+| 16 | **Development Guidelines for AI Agents** | Hard rules and pitfalls when editing this project. |
+| 17 | **Known Issues & Technical Debt** | Findings grouped by severity plus unverified items. |
+| 18 | **Build & Development Workflow** | Editor/run commands, addon, validation script, save location. |
+| 19 | **Glossary** | Terminology reference for the systems above. |
+
+---
+
 ## Project Overview
 A 2D Action RPG with a dark fantasy, Moroccan, and Arabic folklore theme. Medium scope (~3-4 hours gameplay) built natively in **Godot 4.6** using **GDScript**. The codebase consists of 60+ modular GDScript files implementing state machines, dynamic equipment/gems/potion systems, inventory, stat allocations, pathfinding AI, and custom UI components.
 
@@ -42,6 +68,7 @@ Character.tscn              → Base CollisionShape2D + Label (debug) + StateMac
   ├── Player.tscn           → Adds Camera2D, ComboAttackCD, Hurtbox, StateMachine, PickableDetection, NavigationAgent, DetectionZone
   │     ├── Warrior.tscn    → Adds AnimatedSprite2D, AnimationPlayer, AnimationTree, Hitbox (melee)
   │     ├── Archer.tscn     → Adds AnimatedSprite2D, AnimationPlayer, AnimationTree, SpawningPositions, Container (ranged)
+  │     ├── Tank.tscn → Adds AnimatedSprite2D, AnimationPlayer, AnimationTree, Hitbox (melee)
   │     └── Mage.tscn       → Adds AnimatedSprite2D, AnimationPlayer, AnimationTree, SpawningPositions, Container (spell)
   └── Enemy.tscn            → Adds NavigationAgent2D, DetectionZone, Hurtbox, StateMachine, WanderCD, EnemyStats UI, SelectionBox
         └── (Various enemy types: BoneScrappy, AngryHornet, AcornGnome, DireBear, GoblinSpearhead, etc.)
@@ -55,6 +82,7 @@ Character.gd (CharacterBody2D)  → Base world entity: entity_name, speed, movem
         ├── Player.gd (Player)   → Input, combo management, movement, targeting (enemy/ground), PickableDetection callbacks, NavigationAgent
         │     ├── Warrior.gd     → Melee: loads warrior.tres in _ready(), handles Hitbox area_entered → take_damage
         │     ├── Archer.gd      → Ranged: loads archer.tres in _ready(), targets enemies, spawns Arrow projectiles
+        │     ├── Tank.gd → Melee: loads tank.tres in _ready(), handles Hitbox area_entered → take_damage
         │     └── Mage.gd        → Ranged: loads mage.tres in _ready(), targets enemies, spawns WaterBullet projectiles
         └── Enemy.gd (Enemy)     → Base AI: NavigationAgent2D pathfinding, wander/chase movement, item dropping, HP bar UI, selection box
               ├── EnemyArcher.gd → Ranged enemy: spawns Arrow projectiles
@@ -62,7 +90,7 @@ Character.gd (CharacterBody2D)  → Base world entity: entity_name, speed, movem
               └── (Various melee enemies with animation blending and Hitbox area_entered → take_damage)
 ```
 
-> **Class loading pattern:** Each concrete player class (`Warrior`, `Archer`, `Mage`) loads its own `.tres` resource with `load("res://resources/classes/<class>.tres")` inside its `_ready()` and calls `_load_classe(cls)`, which sets `max_health`, `max_mana`, `speed`, `combo_chain`, `attack_range`, and registers with `GameManager`.
+> **Class loading pattern:** Each concrete player class (`Warrior`, `Archer`, `Mage`, `Tank`) loads its own `.tres` resource with `load("res://resources/classes/<class>.tres")` inside its `_ready()` and calls `_load_classe(cls)`, which sets `max_health`, `max_mana`, `speed`, `combo_chain`, `attack_range`, and registers with `GameManager`.
 
 ---
 
@@ -142,7 +170,7 @@ The player uses an enum-based targeting system for both combat and movement:
 *   **`LootableItemSlot` state:** Displays texture via `item.get_item_texture()`. Has three visual states (`normal`, `hover`, `pressed`) implemented via `StyleBoxFlat` border-color overrides.
 
 ### Inventory System (`inventory_slot.gd`, `in_game_ui.gd`)
-Full 56-slot grid-based inventory in the **Inventory Tab** of the HUD panel.
+35-slot grid-based inventory in the **Inventory Tab** of the HUD panel (the loot overlay shows 20 slots and the skill bar renders 8 slots per row).
 *   **`InventorySlot` (Panel):** Holds one `DataItem`. Displays texture via `item.get_item_texture()`. Right-click opens `PopupMenu` with:
     *   **Equip** — enabled if item is `EquipableItem` or `ConsumableItem`. Emits `EventBus.equip_item(inventory_slot)`.
     *   **Use** — stub (prints "use item").
@@ -173,6 +201,8 @@ Full 10-slot equipment panel in the **Equipements Tab** of the HUD. Each slot is
 | `CLOAK` | `EquipableItem.ArmorType.CLOAK` | `cloak_slot` |
 | `WEAPON` | `EquipableItem.WeaponType` (SWORD, AXE, DAGGER, etc.) | `weapon_slot` |
 | `PET` | *(reserved)* | `pet_slot` |
+
+> `PlayerData.__equipable_items` supports 10 keys (`HELMET`, `CHEST`, `GLOVES`, `BOOTS`, `SHIELD`, `WEAPON`, `RING`, `AMULET`, `CLOAK`, `PET`), but `in_game_ui.tscn` wires only 9 `EquipementSlot` nodes — there is no `GLOVES` slot in the HUD.
 
 **Equip Flow:**
 1. Right-click `InventorySlot` → select "Equip" → `EventBus.equip_item(inventory_slot)`.
@@ -240,13 +270,15 @@ The stat system is split across three layers — data (`StatsData`), logic (`Sta
 ### Progression System (`progression_manager.gd`)
 *   **Autoload:** Manages XP scaling and enemy ranking system.
 *   **`get_required_xp_for_level(level: int, scaler: float) → int`:** Calculates XP required for next level using exponential scaling.
-*   **`EnemyRank` Enum:** `NORMAL`, `ELITE`, `BOSS`, `WORLD_BOSS` — used for enemy classification and potential loot/XP scaling.
+* **`EnemyRank` Enum:** `NORMAL`, `CAPTAIN`, `BOSS` — used for enemy classification and loot/XP scaling.
+* **Rank XP multipliers:** `NORMAL 1.0`, `CAPTAIN 2.5`, `BOSS 5.0`.
+* **Rank damage multipliers:** `NORMAL 1.0`, `CAPTAIN 1.75`, `BOSS 3.0`.
 
 ---
 
 ## Global Autoloads (Singletons)
 
-Autoload order in `project.godot`: `EventBus` → `GameManager` → `SaveManager` → `PlayerData` → `StatsData` → `ProgressionManager`.
+Autoload order in `project.godot`: `EventBus` → `GameManager` → `SaveManager` → `PlayerData` → `ProgressionManager` → `SkillsData` → `StatsData`.
 
 > **Note:** `StatsManager` is **NOT** an autoload. It is instantiated as `StatsManager.new()` inside `GameManager` and stored at `GameManager.stats_manager`.
 
@@ -342,10 +374,25 @@ Orchestrates top-level game flow. Key public variables: `player_ref: Character`,
 **Level progression and enemy ranking system.** Autoload that manages XP calculations and enemy classification.
 
 *   **`get_required_xp_for_level(level: int, scaler: float = 1.2) → int`:** Calculates XP required for next level using exponential formula.
-*   **`EnemyRank` Enum:** Defines enemy difficulty tiers (`NORMAL`, `ELITE`, `BOSS`, `WORLD_BOSS`).
+* **`EnemyRank` Enum:** Defines enemy difficulty tiers (`NORMAL`, `CAPTAIN`, `BOSS`).
+
+### `SkillsData` (`skills_data.gd`)
+Autoload storing learned skills and skill points. `SKILLS_POINTS_PER_LEVEL = 3`.
+
+* **`set_player_upgraded_skills(skill)`:** appends to `attack` / `passive` / `buff` by concrete `Skill` subclass.
+* **`get_player_upgraded_skills()`:** returns the `{passive, attack, buff}` dictionary.
+* **`player_upgraded_skill_exist(skill)` / `remove_player_upgraded_skill_exist(skill)`:** membership and removal.
+* **`get/set_player_current_skills_points()`:** skill-point balance.
+* Mutation and signal emission live in `SkillsManager`, not here.
 
 ### `SaveManager` (`save_manager.gd`)
-Stub node. Reserved for save/load persistence logic. No active implementation.
+Implemented JSON persistence for player progress. Default path `user://save_game.json`; emits `game_saved` and `game_loaded`.
+
+* **`save_game()`:** writes `level`, `current_xp`, `total_xp_to_next_level`, `stat_points_available`, `allocated_stats`, and `base_stats` as tab-indented JSON.
+* **`load_game()`:** parses the JSON, applies values to `PlayerData` and `StatsData`, then emits `stats_updated` and `stat_points_available_changed`.
+* **`has_save_game()`:** returns whether the save file exists.
+* No in-game save/load menu or autosave hook was found in the inspected scripts; call sites were not exhaustively verified.
+
 
 ---
 
@@ -364,14 +411,16 @@ res://
 │   ├── ui/                     → UI Elements, cursors, fonts
 │   └── audio/{sfx,music}/
 ├── data/
-│   └── items_data.json         → Master item reference database (reference only, not runtime)
+│ ├── data_items.json → Master item database read by the editor addon
+│ ├── items_data.json → Fallback/duplicate item database (not runtime)
+│ └── skills_data.json → Runtime skill database (loaded by SkillsDatabaseLoader)
 ├── scenes/
 │   ├── world/
 │   │   ├── world.tscn          → Main game world scene
 │   │   ├── reikeuseu.tscn      → Specific world/zone scene
 │   │   └── landscape_tilemaps.tscn
 │   ├── entities/
-│   │   ├── player/             → character.tscn, player.tscn, warrior.tscn, archer.tscn, mage.tscn
+│   │   ├── player/             → character.tscn, player.tscn, warrior.tscn, archer.tscn, mage.tscn, tank.tscn
 │   │   │                         arrow.tscn, water_bullet.tscn, player_instancier.tscn
 │   │   ├── enemies/            → enemy.tscn, enemy_water_bullet.tscn
 │   │   │                         (30+ enemy variants: bone_scrappy, angry_hornet, dire_bear, etc.)
@@ -394,7 +443,7 @@ res://
 │   ├── autoloads/              → event_bus.gd, game_manager.gd, player_data.gd, save_manager.gd,
 │   │                             stats_data.gd, stats_manager.gd, progression_manager.gd
 │   ├── entities/               → character.gd, combatant.gd, npc.gd, player.gd, enemy.gd,
-│   │   │                         warrior.gd, archer.gd, mage.gd, enemy_archer.gd, enemy_mage.gd,
+│   │   │                         warrior.gd, archer.gd, mage.gd, tank.gd, enemy_archer.gd, enemy_mage.gd,
 │   │   │                         arrow.gd, water_bullet.gd, enemy_water_bullet.gd,
 │   │   │                         enemies_spawner.gd, merchant.gd,
 │   │   │                         in_game_ui.gd, lootable_item_slot.gd, inventory_slot.gd,
@@ -413,10 +462,10 @@ res://
 │   │                             enemy_patrol_state.gd, enemy_run_state.gd, enemy_chase_state.gd,
 │   │                             enemy_attack_state.gd, enemy_dead_state.gd
 │   ├── resources/              → attack_data.gd, drop.gd
-│   └── utils/                  → verify_item_system.gd
+│ └── utils/ → skills_database_loader.gd, verify_item_system.gd
 └── resources/
-    ├── classes/                → warrior.tres, archer.tres, mage.tres, priest.tres + character_classes.gd
-    ├── stats/                  → warrior_stats.tres, archer_stats.tres, mage_stats.tres, priest_stats.tres + character_stats.gd
+    ├── classes/                → warrior.tres, archer.tres, mage.tres, tank.tres, priest.tres + character_classes.gd
+    ├── stats/                  → warrior_stats.tres, archer_stats.tres, mage_stats.tres, tank_stats.tres, priest_stats.tres + character_stats.gd
     ├── attacks/                → combo attack configurations (.tres)
     ├── enemies/                → enemy_params.gd + (30+ enemy .tres files with spawn configs and sprite frames)
     │                             collisions/ (shape resources for all enemies)
@@ -436,8 +485,13 @@ res://
 
 ## Data Files
 
-### `data/items_data.json` — Master Item Reference Database
-A flat JSON reference database documenting all game items by tier and category. **Reference data only — NOT loaded at runtime.** Documents sprite sheet grid coordinates (`column_x`, `row_y`), IDs, level requirements, and base stats.
+| File | Lines | Role |
+| :--- | :--- | :--- |
+| `data/data_items.json` | 3,632 | **Editor item database** — read/written by `addons/item_db_selector` (`DB_PATH`). Structure: `equipables.weapons[]`, `equipables.armors[]`, `consumables[]`, `quest_items[]` with `item_id`, `item_name`, `price`, `max_stack`, `grid_coordinate`, `cell_size`, atlas grid coordinates, and base stats. |
+| `data/items_data.json` | 3,632 | **Fallback/duplicate** — the addon `ALT_DB_PATH`. Head structure appears identical to `data_items.json`; byte equality was not verified. |
+| `data/skills_data.json` | 590 | **Runtime skill database** — parsed by `SkillsDatabaseLoader` into `AttackSkill` / `BuffSkill` / `PassiveSkill` resources. Root `skills` → per class (`tank`, `warrior`, `archer`, `mage`, `priest`) → `passive` / `buff` / `attack` arrays. |
+
+Neither item JSON is loaded by gameplay code at runtime; only the editor addon and `verify_item_system.gd` read them. `skills_data.json` is the only data file loaded during play.
 
 ---
 
@@ -499,7 +553,7 @@ Registered in `project.godot` under `[global_group]`:
 class_name CharacterClass
 extends Resource
 
-enum PlayerType { WARRIOR, ARCHER, MAGE, PRIEST, ALL }
+enum PlayerType { TANK, WARRIOR, ARCHER, MAGE, PRIEST, ALL }
 
 @export var player_type: PlayerType = PlayerType.WARRIOR
 @export var avatar_texture: Texture2D
@@ -596,12 +650,13 @@ extends Resource
 ### Item System (`resources/items/`)
 Inheritance chain:
 ```
-DataItem  →  EquipableItem  (Weapon, Armor)
-          →  ConsumableItem
-          →  QuestItem
-          →  Gem (legacy extends Item)
+DataItem
+├── EquipableItem        # equipment_type: WEAPON / ARMOR / ACCESSORY
+├── ConsumableItem       # potion / poison
+└── QuestItem
 
-Legacy (DEPRECATED): Item, Equipable, Weapon, Armor, Consumable, Potion
+Legacy chain (DEPRECATED): Item → Equipable (Weapon, Armor) / Consumable (Potion)
+Gem extends the legacy Item base class.
 ```
 
 #### `DataItem` (base — `data_item.gd`)
@@ -696,7 +751,7 @@ func get_rec_bonus() -> float
 | Tab | Scene Node | Contents |
 | :--- | :--- | :--- |
 | **Stats** | `StatsPanel` | `StatContainer` rows (one per stat in `STAT_NAMES_NO_FLT`), points label, Save/Cancel buttons — managed by `StatsUI` |
-| **Inventory** | `InventoryPanel` | 56 `InventorySlot` instances in a `GridContainer` |
+| **Inventory** | `InventoryPanel` | 35 `InventorySlot` instances in a `GridContainer` |
 | **Equipements** | `EquipementsPanel` | 9 wired `EquipementSlot` nodes |
 
 **Potions Section (`$PotionsContainer`):**
@@ -729,7 +784,55 @@ Dedicated UI controller for all stats-related display. Owned by `InGameUI`, whic
 
 ---
 
-## Coding Standards & Virtual Functions
+## Game Execution Flow
+
+### Boot
+1. Godot instantiates the autoloads in the order listed above.
+2. `GameManager._ready()` calls `_initialize_managers()` (creates `LootManager`, `EquipmentManager`, `TargetingManager`, `InputManager` and adds them as children), then `connect_global_events()`, then `input_manager.initialize_cursors()`.
+3. `world.tscn` loads: landscape/zone, `PlayerInstancier`, `EnemiesSpawner`, `InGameUI`, `Merchant`.
+
+### Player creation
+1. `PlayerInstancier._ready()` returns immediately when `Engine.is_editor_hint()` is true.
+2. In-game it instantiates the selected class scene (`warrior.tscn`, `archer.tscn`, `mage.tscn`, or `tank.tscn`), adds it at `instance_position` (or its own position), and snaps the camera.
+3. The class script calls `super._ready()`, loads its `resources/classes/<class>.tres`, assigns `combo_chain`, and calls `GameManager.register_player(self)`.
+4. `GameManager.register_player()` stores `player_ref`, calls `stats_manager.initialize(...)` and `skills_manager.initialize(...)`, and adds both managers as children.
+5. `StatsData.initialize_from_character_stats()` duplicates the class stats and refills HP/MP; `stats_updated` and `stat_points_available_changed` refresh the HUD.
+
+### Per-frame
+- `Character._process()` updates the debug state label; `StateMachine._process()` / `_physics_process()` delegate to the current state.
+- Movement states poll input and call `_move()`, `_idle()`, `_chase_target()`, or `_move_to_ground_target()`, then `move_and_slide()`.
+- `EnemiesSpawner` has no per-frame logic beyond timers; `Merchant._physics_process()` wanders between waypoints; `DropItem` counts down its despawn timer.
+
+### Attack sequence (player)
+1. The attack action reaches the player state / `_on_attack_pressed()`.
+2. `_attack()` starts a combo or queues the next hit if inside the active window.
+3. `_execute_attack()` sets the attack timescale, travels the `basic_attack` animation, and starts `ComboAttackCD`.
+4. The animation track enables the melee `Hitbox`, or the projectile-spawn callback fires at the release frame.
+5. Hits call `take_damage`; the combo timer advances or ends the chain via `attack_ended`.
+
+### Skill sequence
+1. `SkillSlot` click checks `can_cast_skill()` and emits `skill_slot_clicked`.
+2. `GameManager.execute_skill()` applies buff skills or puts the player into the skill-attack flow.
+3. Attack skills spawn their `active_scene_path` scene and run their own hit/CC logic.
+4. Cooldowns run on `CDTimer`; buff lifetimes run on `BuffSkillDuration`, whose timeout emits `buff_skill_duration_ended`.
+
+### Damage, death, loot, XP
+1. Attacker rolls hit/crit, builds `hit_data`, calls `target.take_damage(hit_data)`.
+2. Target subtracts absorption and defense (floor `1.0`), writes HP, flashes, updates UI.
+3. At 0 HP the actor enters its dead state.
+4. `EnemyDeadState` emits `EventBus.enemy_died`; `GameManager` grants XP, spawns drops, and the spawner queues a respawn after `respawn_cd`.
+5. Crossing the XP threshold calls `level_up()`: level +1, stat/skill points, new XP target, refill HP/MP, emit `level_up`.
+
+### Save / load
+`SaveManager.save_game()` and `load_game()` operate on `user://save_game.json` as described in the autoload section. No menu wiring was found.
+
+### Pause / HUD
+
+`InGameUI` runs with `PROCESS_MODE_ALWAYS`, so HUD panels remain interactive while the tree is paused. `PanelButton` toggles `hud.visible` and swaps its texture.
+
+---
+
+## Coding Conventions
 
 The project enforces the official GDScript file structure across all `.gd` scripts with `##` doc comments. Order:
 `extends` → `class_name` → `signals` → `constants` → `exports` → `public/onready vars` → `built-in overrides` → `public methods` → `virtual methods` → `private methods` → `signal handlers`.
@@ -759,7 +862,7 @@ All entities use a **Virtual Functions Override Pattern** to keep state machine 
 
 ---
 
-## Essential Developer Rules
+## Development Guidelines for AI Agents
 
 1.  **Await Safely:** Always check `is_instance_valid(actor)` after any `await get_tree().create_timer(...).timeout` inside state scripts or character methods. The actor may be freed while the timer runs (e.g., enemy killed during attack cooldown).
 2.  **Top-Level Projectiles:** `set_as_top_level(true)` must be called on projectile instances before positioning them. This detaches them from the shooter's transform hierarchy so they fly straight regardless of shooter movement.
@@ -781,3 +884,112 @@ All entities use a **Virtual Functions Override Pattern** to keep state machine 
 18. **Enemy Spawner Drop Zone:** All item drops must be parented to the spawner's `DropZone` node, accessed via `enemy.get_parent().get_drop_zone()`. This ensures proper cleanup when items are picked up.
 19. **Progression Manager:** Use `ProgressionManager.get_required_xp_for_level(level, scaler)` for all XP calculations. Do not hardcode XP values.
 20. **Legacy Code:** The codebase contains deprecated item classes (`Item`, `Equipable`, `Consumable`, `Potion`) that are being replaced by `DataItem` hierarchy. New code should use `DataItem` → `EquipableItem` / `ConsumableItem` / `QuestItem`. `Gem` still extends legacy `Item` for backward compatibility.
+
+---
+
+## Known Issues & Technical Debt
+
+Severity reflects impact on correctness/maintainability, not gameplay balance.
+
+### High
+| Issue | Evidence / Impact |
+| :--- | :--- |
+| `SkillData` getter/setter recursion | `get_skill_disabled()` calls `check_skill_requirements()`, which assigns `skill_disabled` — the setter path re-enters the getter. Risk of infinite recursion / editor hang. (`scripts/resources/skill_data.gd`, lines 33–36 and 44) |
+| `required_player_level[level]` off-by-one | The array is indexed with the live player level (1-based) instead of `level - 1`. At max level the index equals `size()` → out-of-bounds. Entry 0 is never used. (`skill_data.gd`, line 44) |
+| Dual item hierarchies | `DataItem` → `EquipableItem` / `ConsumableItem` / `QuestItem` coexists with legacy `Item` → `Equipable` / `Consumable` / `Potion`. `Gem` still extends the legacy `Item`, so a change to one chain silently skips the other. |
+| Duplicate item databases | `data/data_items.json` and `data/items_data.json` are both 3,632 lines with the same top-level shape. The addon prefers `data_items.json` and falls back to `items_data.json`, so edits to only one file diverge silently. Byte equality was not verified. |
+| Duplicated class stats | `CharacterClass.base_stats` and the live `StatsData` copy must be kept in sync via `set_class_stats()` after every equipment/save change. A missed call leaves stale max HP/MP and damage. |
+
+### Medium
+| Issue | Evidence / Impact |
+| :--- | :--- |
+| Hard-coded UI capacities | 35 inventory slots, 20 loot slots, 8 skill slots per row, 9 wired equipment slots (vs 10 `PlayerData` keys — no `GLOVES` slot). Layout changes require script edits. |
+| Duplicated projectile logic | `arrow.gd`, `water_bullet.gd`, and `enemy_water_bullet.gd` re-implement travel, distance culling, and hit emission with small variations. |
+| `Use` action is a stub | `inventory_slot.gd` prints `"use item"`; only the potion-slot `Consume` path applies effects. |
+| `clear_slot()` sets `is_empty = false` | In the equipment-slot script the cleared state appears inverted; verify before depending on `is_empty`. |
+| Debug print typo | `printerr("assing a collisation shape")` (misspelled) fires from collision setup code. |
+| No automated tests | No test framework or CI config was found; `scripts/utils/verify_item_system.gd` is the only validation utility. |
+| Save/load not wired to UI | `SaveManager` is fully implemented, but no menu button or autosave hook calls it in the inspected scripts. |
+
+### Low
+| Issue | Evidence / Impact |
+| :--- | :--- |
+| Identifier typos | `toggle_hud_visiblity`, `udpate_available_gold`, `switch_equipements`, `EquipementSlot`, `RegenrationBuffSkill`. Renaming touches many signal connections. |
+| Deprecated code kept around | Legacy item scripts and the `switch_equipements` signal are unused/reserved; they add surface area for new contributors. |
+| Reserved folders | `scenes/components/`, `resources/items/mage/`, `resources/items/warrior/armors/` are placeholders. |
+
+### Not Verified
+- Exact per-node collision layer/mask values in every `.tscn`.
+- Byte equality of `data_items.json` vs `items_data.json`.
+- Runtime call sites of `save_game()` / `load_game()` outside the manager itself.
+- Balance intent behind the stat/XP formulas.
+
+---
+
+## Build & Development Workflow
+
+### Requirements
+- Godot **4.6** (the project was authored with 4.6; older 4.x versions may not open it).
+- Windows with DirectX 12 for the configured mobile renderer. No external dependency manager or package step.
+
+### Open / run
+```bash
+# Open the editor (first run imports assets)
+godot --editor --path .
+
+# Run the game directly (uses the main scene from project.godot)
+godot --path .
+```
+
+### Editor addon
+Enable `res://addons/item_db_selector/plugin.cfg` under **Project Settings → Plugins**. It registers an **Item DB Manager** main-screen panel and an inspector plugin. The panel reads/writes `res://data/data_items.json` (`DB_PATH`), falling back to `res://data/items_data.json` (`ALT_DB_PATH`).
+
+### Validation utility
+```bash
+godot --headless --script res://scripts/utils/verify_item_system.gd
+```
+Run with the project as the working directory; exact exit codes/output were not verified.
+
+### Save data
+Saves live at `user://save_game.json` (on Windows: `%APPDATA%\Godot\app_userdata\<project name>\save_game.json`). Deleting the file is the reset path; no in-game reset was found.
+
+### Not present
+- No export presets, CI configuration, or automated test runner were verified in this repository.
+- No build step beyond Godot's own import/export pipeline.
+
+---
+
+## Glossary
+
+| Term | Meaning |
+| :--- | :--- |
+| **Actor** | The `Character` that owns a `StateMachine`; states reach it via `actor`. |
+| **Autoload** | Godot singleton registered in `project.godot`; always available by name. |
+| **`AttackData`** | Resource describing one combo step: animation name, damage, combo window. |
+| **`CharacterClass`** | Resource holding class type, avatar, speed, attack range, combo chain, base stats. |
+| **`CharacterStats`** | Resource holding base/current/bonus stats and all derived formulas (HP, MP, attacks, crit). |
+| **`Combatant`** | Base class adding HP/defense/damage, hit flashing, and virtual combat hooks. |
+| **`DataItem`** | Base item resource (`item_id`, `item_name`, price, stack, atlas grid, icon texture). |
+| **`DropItem`** | `Area2D` world pickup for a `DataItem`; `pickable` group, despawns on a timer. |
+| **`EnemyParams`** | Resource with enemy stats, attack config, XP reward, and possible drops. |
+| **`EnemyRank`** | Difficulty tier enum (`NORMAL`, `CAPTAIN`, `BOSS`) driving XP and damage multipliers. |
+| **`EquipableItem`** | Equipment resource with category, armor/weapon type, requirements, damage/defense, gems. |
+| **Hitbox** | `Area2D` that deals damage; enabled only by AnimationPlayer tracks. |
+| **Hurtbox** | `Area2D` that receives damage; usually not monitoring. |
+| **`InGameUI`** | HUD root scene: hero bars, stats/inventory/equipment tabs, loot table, popups. |
+| **Lootable item** | Pickup presentation layer (world drop + loot slot + inventory slot). |
+| **`NavigationAgent2D`** | Pathfinding helper used by player click-to-move and enemy chase/patrol. |
+| **`PlayerData`** | Autoload for level/XP, inventory, equipment dictionary, and potion lists. |
+| **`ProgressionManager`** | Autoload computing XP thresholds and rank multipliers. |
+| **`SaveManager`** | Autoload persisting/restoring progress as JSON. |
+| **`SelectionBox`** | Visual node shown on the currently selected enemy. |
+| **`Skill`** | Base skill resource; concrete `AttackSkill`, `BuffSkill`, `PassiveSkill`. |
+| **`SkillsData`** | Autoload storing learned skills and skill points. |
+| **`SkillsManager`** | Logic layer mutating `SkillsData` and emitting signals; not an autoload. |
+| **`State`** | Abstract node implementing `enter/exit/update/physics_update/handle_input`. |
+| **`StateMachine`** | Node registering child states and delegating callbacks to the current one. |
+| **`StatsData`** | Autoload owning the live `CharacterStats` and allocation working/temp copies. |
+| **`StatsManager`** | Plain `Node` inside `GameManager` that mutates `StatsData` and emits stat signals. |
+| **`StatsUI`** | UI controller for hero bars and the stats panel, with tweened updates. |
+| **`take_damage`** | Damage entry point: applies absorption/defense, updates HP/UI, may transition to dead. |
+
