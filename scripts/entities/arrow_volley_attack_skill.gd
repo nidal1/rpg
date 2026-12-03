@@ -1,9 +1,13 @@
 extends Area2D
 class_name ArrowVolleyAttackSkill
-
-@onready var particles: CPUParticles2D = $Particles
+@onready var vfx_animation: AnimatedSprite2D = $vfx_animation
 
 var skill: AttackSkill
+
+func _ready() -> void:
+	vfx_animation.play("arrow_volley")
+	vfx_animation.animation_finished.connect(func(): queue_free())
+	
 
 func _get_attack_damage(defender_eva: float) -> Dictionary:
 	if not StatsData.roll_hit(defender_eva):
@@ -15,13 +19,6 @@ func _get_attack_damage(defender_eva: float) -> Dictionary:
 	var final_damage: float = base_damage * StatsData.get_crit_damage() if is_crit else base_damage
 
 	return {"hit": true, "is_crit": is_crit, "damage": final_damage}
-
-
-func _on_attack_cd_timeout() -> void:
-	particles.emitting = false
-	monitoring = false
-	await get_tree().create_timer(2).timeout
-	queue_free()
 
 func _on_area_entered(area: Area2D) -> void:
 	var target_node = area.get_parent()
