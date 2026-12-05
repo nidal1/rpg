@@ -404,8 +404,8 @@
 					],
 					"skill_points_cost": 2.0,
 					"skill_target_type": "aoe",
-					"skill_range": 8.0,
-					"skill_distance": 8.0,
+					"skill_range": 75.0,
+					"skill_distance": 600.0,
 					"damage": [
 						60.0,
 						75.0,
@@ -414,7 +414,7 @@
 					"cc_effect": "bleeding",
 					"cc_duration": 4.0,
 					"icon_path": "res://assets/sprites/skills/mage_fireball_aoe.png",
-					"active_scene_path": ""
+					"active_scene_path": "res://scenes/entities/skills/fireball_aoe_attack_skill.tscn"
 				}
 			]
 		},
