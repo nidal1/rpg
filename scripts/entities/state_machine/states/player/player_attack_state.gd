@@ -24,7 +24,6 @@ func enter() -> void:
 		actor._on_attack_pressed()
 	elif actor.attack_type == Player.AttackType.SKILL_ATTACK:
 		GameManager.cast_attack_skill()
-		actor._casting_skill()
 
 func handle_input(event: InputEvent) -> void:
 	# ONLY THE WARRIOR ACTOR CAN GO TO SECOND COMBO

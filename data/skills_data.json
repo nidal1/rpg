@@ -377,7 +377,7 @@
 					"skill_points_cost": 1.0,
 					"skill_target_type": "enemy",
 					"skill_range": 8.0,
-					"skill_distance": 8.0,
+					"skill_distance": 550.0,
 					"damage": [
 						50.0,
 						65.0,
@@ -386,7 +386,7 @@
 					"cc_effect": "slow",
 					"cc_duration": 4.0,
 					"icon_path": "res://assets/sprites/skills/mage_frost_bolt.png",
-					"active_scene_path": ""
+					"active_scene_path": "res://scenes/entities/skills/frost_bolt_attack_skill.tscn"
 				},
 				{
 					"skill_id": "mage_fireball_aoe",

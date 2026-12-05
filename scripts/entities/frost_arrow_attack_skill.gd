@@ -38,7 +38,6 @@ func _get_attack_damage(defender_eva: float) -> Dictionary:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	print("area: ", area)
 	var target_node = area.get_parent()
 	if area.name == "Hurtbox" and target_node.is_in_group("enemy"):
 		var evasion = target_node.get_evasion()

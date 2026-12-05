@@ -120,6 +120,7 @@ func cast_attack_skill():
 		return
 	stats_manager.consume_mana_on_cast_skill(player_ref.attack_skill)
 	skills_manager.injecting_the_skill_into_the_scene(player_ref.attack_skill, _enemy)
+	player_ref._play_skill_attack_animation()
 
 # ─── Signal Handlers ─────────────────────────────────────────────────────────
 func _on_enemy_died(enemy: Enemy) -> void:

@@ -191,7 +191,8 @@ func get_current_target_position() -> Vector2:
 func target_reached() -> bool:
 	match target_type:
 		TargetType.ENEMY:
-			return is_targeting_enemy() and global_position.distance_to(target_enemy.global_position) <= attack_range
+			var _attack_range = attack_range if attack_type == AttackType.BASIC_ATTACK else skill_attack_range
+			return is_targeting_enemy() and global_position.distance_to(target_enemy.global_position) <= _attack_range
 		TargetType.POSITION:
 			return global_position.distance_to(target_position) <= 5.0
 		_:
@@ -262,17 +263,18 @@ func _play_attack_animation(attack: AttackData) -> void:
 
 ## Triggers the attack animation.
 func _play_skill_attack_animation() -> void:
-	animation_playback.travel("skill_attack")
-	animation_tree.set(
-		"parameters/skill_attack/blend_position",
-			last_facing_dir
-		)
-	var speed_scale := _get_attack_speed_scale()
-	var _wait_time = max(0.05, combo_chain[0].combo_window / speed_scale)
-	await get_tree().create_timer(max(0.05, _wait_time)).timeout
+	if animation_playback and animation_tree and animation_tree.is_active():
+		animation_playback.travel("skill_attack")
+		animation_tree.set(
+			"parameters/skill_attack/blend_position",
+				last_facing_dir
+			)
+		var speed_scale := _get_attack_speed_scale()
+		var _wait_time = max(0.05, combo_chain[0].combo_window / speed_scale)
+		await get_tree().create_timer(max(0.05, _wait_time)).timeout
 
-	if attack_state:
-		attack_state.attack_ended.emit()
+		if attack_state:
+			attack_state.attack_ended.emit()
 
 
 ## Starts the attack combo chain.
@@ -303,10 +305,6 @@ func _end_combo() -> void:
 	combo_queued = false
 	if attack_state:
 		attack_state.attack_ended.emit()
-
-func _casting_skill():
-	if animation_playback and animation_tree and animation_tree.is_active():
-		_play_skill_attack_animation()
 
 ## Flashes the player red to indicate damage taken.
 func _flash_hit() -> void:

@@ -40,7 +40,7 @@ func _physics_process(_delta: float) -> void:
 	actor.direction.x = Input.get_axis("move_left", "move_right")
 	actor.direction.y = Input.get_axis("move_up", "move_down")
 
-	if actor.attack_type == Player.AttackType.SKILL_ATTACK:
+	if actor.attack_type == Player.AttackType.SKILL_ATTACK and actor.state_machine.current_state is PlayerIdleState:
 		push_actor_to_attack(GameManager.get_selected_enemy(), actor.skill_attack_range)
 
 	if actor.direction != Vector2.ZERO or actor.is_targeting_position():

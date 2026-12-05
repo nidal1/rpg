@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://ca107dh0fccl5"]
+
+[ext_resource type="Texture2D" uid="uid://cxldqpmhd71ui" path="res://assets/sprites/skills/frost_bolt_vfx.png" id="1_idn5s"]
+[ext_resource type="Script" uid="uid://kna16j12qou" path="res://scripts/entities/frost_bolt_attack_skill.gd" id="1_wep8q"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wep8q"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(0, 0, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0nrle"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(180, 0, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3nr21"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(360, 0, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mpvi8"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(540, 0, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_byuh1"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(0, 180, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mgvv"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(180, 180, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1pqb0"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(360, 180, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0mm7h"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(540, 180, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g78ut"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(0, 360, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_csun7"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(180, 360, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55fkr"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(360, 360, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0lpg7"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(540, 360, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pshpr"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(0, 540, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_622dr"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(180, 540, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fxl60"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(360, 540, 180, 180)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jv6rs"]
+atlas = ExtResource("1_idn5s")
+region = Rect2(540, 540, 180, 180)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_y4she"]
+animations = [{
+"frames": [{
+"duration": 0.1,
+"texture": SubResource("AtlasTexture_wep8q")
+}, {
+"duration": 0.1,
+"texture": SubResource("AtlasTexture_0nrle")
+}, {
+"duration": 0.1,
+"texture": SubResource("AtlasTexture_3nr21")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_mpvi8")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_byuh1")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_3mgvv")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_1pqb0")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_0mm7h")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_g78ut")
+}, {
+"duration": 0.6,
+"texture": SubResource("AtlasTexture_csun7")
+}, {
+"duration": 0.6,
+"texture": SubResource("AtlasTexture_55fkr")
+}, {
+"duration": 0.6,
+"texture": SubResource("AtlasTexture_0lpg7")
+}, {
+"duration": 0.9,
+"texture": SubResource("AtlasTexture_pshpr")
+}, {
+"duration": 0.9,
+"texture": SubResource("AtlasTexture_622dr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fxl60")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jv6rs")
+}],
+"loop": false,
+"name": &"frost_bolt",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2608d"]
+radius = 9.0
+
+[node name="FrostBoltAttackSkill" type="Area2D" unique_id=1071175216]
+y_sort_enabled = true
+collision_layer = 8
+collision_mask = 64
+input_pickable = false
+monitoring = false
+monitorable = false
+script = ExtResource("1_wep8q")
+
+[node name="VfxAnimation" type="AnimatedSprite2D" parent="." unique_id=1784910743]
+z_index = 1
+y_sort_enabled = true
+position = Vector2(0, -90)
+sprite_frames = SubResource("SpriteFrames_y4she")
+animation = &"frost_bolt"
+frame = 15
+frame_progress = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1981192125]
+shape = SubResource("CircleShape2D_2608d")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
