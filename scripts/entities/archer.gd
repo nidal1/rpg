@@ -41,3 +41,18 @@ func _on_initialized_arrow_attack() -> void:
 		archer_unit.attack_range = attack_range
 		var current_target = get_enemy_target()
 		archer_unit.shoot_arrow(self, arrow_spawning_position, arrows_container, current_target, "enemy")
+
+## Triggers the attack animation.
+func _play_skill_attack_animation() -> void:
+	if animation_playback and animation_tree and animation_tree.is_active():
+		animation_playback.travel("skill_attack")
+		animation_tree.set(
+			"parameters/skill_attack/blend_position",
+				last_facing_dir
+			)
+		var speed_scale := _get_attack_speed_scale()
+		var _wait_time = max(0.05, combo_chain[0].combo_window / speed_scale)
+		await get_tree().create_timer(max(0.05, _wait_time)).timeout
+
+		if attack_state:
+			attack_state.attack_ended.emit()

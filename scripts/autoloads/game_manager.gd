@@ -106,7 +106,6 @@ func execute_skill(_skill: Skill, _skill_slot: SkillSlot):
 		player_ref.attack_type = Player.AttackType.SKILL_ATTACK
 		player_ref.attack_skill = _skill
 		player_ref.skill_attack_range = _skill.skill_distance
-		
 		return
 
 func reset_skill(_skill: Skill, _value: float):

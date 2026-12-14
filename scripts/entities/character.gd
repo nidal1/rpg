@@ -28,6 +28,8 @@ var current_state: DeprecatedState = DeprecatedState.IDLE
 ## Base movement speed.
 var speed: float = 0.0
 
+var character_id: int = 0
+
 ## Reference to the character's animation tree.
 var animation_tree: AnimationTree = null
 ## Playback for the main state machine.
@@ -39,7 +41,8 @@ var animation_playback: AnimationNodeStateMachinePlayback = null
 
 # ─── Built-in Methods ────────────────────────────────────────────────────────
 func _ready() -> void:
-	_update_label_state()
+	var rng = RandomNumberGenerator.new()
+	character_id = rng.randi()
 
 func _process(_delta: float) -> void:
 	# Update label periodically to reflect state changes

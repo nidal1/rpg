@@ -44,6 +44,8 @@ var enemies_in_range: Array[Enemy] = []
 var attack_type: AttackType = AttackType.NONE
 var attack_skill: AttackSkill = null
 
+var skill_attack_animation_playback: AnimationNodeStateMachinePlayback = null
+
 # ─── OnReady Variables ───────────────────────────────────────────────────────
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent
 @onready var combo_timer: Timer = $ComboAttackCD
@@ -59,6 +61,8 @@ func _ready() -> void:
 	animation_playback = animation_tree["parameters/playback"]
 	animation_BA_playback = animation_tree["parameters/basic_attack/BasicAttackStateMachine/playback"]
 	player_animation_BA_attack_speed_parameter_path = "parameters/basic_attack/BasicAttackStateMachine/%s/attack_speed/scale"
+
+	skill_attack_animation_playback = animation_tree["parameters/skill_attack/playback"]
 	animation_tree.set_active(true)
 
 	EventBus.stats_updated.connect(_on_stats_updated)
@@ -263,18 +267,7 @@ func _play_attack_animation(attack: AttackData) -> void:
 
 ## Triggers the attack animation.
 func _play_skill_attack_animation() -> void:
-	if animation_playback and animation_tree and animation_tree.is_active():
-		animation_playback.travel("skill_attack")
-		animation_tree.set(
-			"parameters/skill_attack/blend_position",
-				last_facing_dir
-			)
-		var speed_scale := _get_attack_speed_scale()
-		var _wait_time = max(0.05, combo_chain[0].combo_window / speed_scale)
-		await get_tree().create_timer(max(0.05, _wait_time)).timeout
-
-		if attack_state:
-			attack_state.attack_ended.emit()
+	pass
 
 
 ## Starts the attack combo chain.

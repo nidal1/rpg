@@ -112,6 +112,8 @@ func _parse_attack_skill(data: Dictionary) -> AttackSkill:
 	skill.cc_effect = _string_to_cc_enum(cc_str)
 	
 	skill.active_scene_path = data.get("active_scene_path", "")
+
+	skill.spawned_from = data.get("spawned_from", 0)
 	return skill
 
 func _parse_buff_skill(data: Dictionary) -> BuffSkill:

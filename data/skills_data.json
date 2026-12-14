@@ -203,7 +203,7 @@
 					"skill_points_cost": 1.0,
 					"skill_target_type": "enemy",
 					"skill_range": 2.5,
-					"skill_distance": 2.0,
+					"skill_distance": 66.0,
 					"damage": [
 						40.0,
 						55.0,

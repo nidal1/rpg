@@ -32,6 +32,11 @@ enum CrowdControl {
 	none
 }
 
+enum SpawnedFrom {
+	hero,
+	enemy
+}
+
 # targeting and range
 @export var skill_target_type: TargetType = TargetType.enemy
 @export var skill_range: float
@@ -42,6 +47,7 @@ enum CrowdControl {
 @export var cc_effect: CrowdControl
 @export var cc_duration: float
 @export var active_scene_path: String
+@export var spawned_from: SpawnedFrom
 
 func can_cast_skill() -> bool:
 	var player_has_enough_mp = StatsData.get_base_stat("MP") >= mp_cost
@@ -55,6 +61,7 @@ func get_value() -> Dictionary:
 		'cc_effect': cc_effect,
 		'cc_duration': cc_duration,
 		"active_scene": load_active_scene(),
+		"spawned_from": spawned_from,
 	}
 
 func load_active_scene():

@@ -47,12 +47,13 @@ func remove_active_skill(_skill: Skill):
 	active_skills.erase(_skill)
 
 func injecting_the_skill_into_the_scene(_skill: AttackSkill, _enemy: Enemy):
+	if _skill.spawned_from == AttackSkill.SpawnedFrom.enemy:
+		var dic = _skill.get_value()
+		var active_scene = dic["active_scene"]
+		active_scene.global_position = _enemy.global_position
+		active_scene.skill = _skill
+		add_child(active_scene)
 	
-	var dic = _skill.get_value()
-	var active_scene = dic["active_scene"]
-	active_scene.global_position = _enemy.global_position
-	active_scene.skill = _skill
-	add_child(active_scene)
 	EventBus.attack_skill_cd_started.emit(_skill)
 
 
