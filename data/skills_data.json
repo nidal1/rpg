@@ -233,8 +233,8 @@
 					],
 					"skill_points_cost": 2.0,
 					"skill_target_type": "aoe",
-					"skill_range": 3.5,
-					"skill_distance": 4.0,
+					"skill_range": 111.0,
+					"skill_distance": 66.0,
 					"damage": [
 						45.0,
 						60.0,

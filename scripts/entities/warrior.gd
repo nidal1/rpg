@@ -35,19 +35,24 @@ func _on_skill_hitbox_area_entered(area: Area2D) -> void:
 	var selected_enemy = GameManager.get_selected_enemy()
 	var target_node = area.get_parent()
 	if area.name == "Hurtbox" and target_node.is_in_group("enemy"):
-		if selected_enemy.character_id == target_node.character_id:
+		if attack_skill.skill_target_type == AttackSkill.TargetType.enemy:
+			if selected_enemy.character_id == target_node.character_id:
+				var evasion = target_node.get_evasion()
+				var hit_data: Dictionary = _get_skill_damage(evasion)
+				target_node.take_damage(hit_data)
+	
+		if attack_skill.skill_target_type == AttackSkill.TargetType.aoe: 
 			var evasion = target_node.get_evasion()
 			var hit_data: Dictionary = _get_skill_damage(evasion)
 			target_node.take_damage(hit_data)
-	
+
 ## Triggers the attack animation.
 func _play_skill_attack_animation() -> void:
 	if animation_playback and animation_tree and animation_tree.is_active():
 		animation_playback.travel("skill_attack")
 		skill_attack_animation_playback.travel(attack_skill.skill_id)
-		# "parameters/skill_attack/whirlwind/blend_position"
 		animation_tree.set(
-			"parameters/skill_attack/heavy_slash/blend_position",
+			"parameters/skill_attack/" + attack_skill.skill_id + "/blend_position",
 				last_facing_dir
 			)
 		var _wait_time = max(0.05, combo_chain[0].combo_window)
