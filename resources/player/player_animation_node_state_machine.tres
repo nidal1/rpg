@@ -99,6 +99,19 @@ blend_point_1/node = SubResource("AnimationNodeAnimation_xlqiu")
 blend_point_1/pos = -1.0
 blend_mode = 1
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sjly3"]
+animation = &"ground_slam_right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5jfi8"]
+animation = &"ground_slam_left"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_wrp5p"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_sjly3")
+blend_point_0/pos = 1.0
+blend_point_1/node = SubResource("AnimationNodeAnimation_5jfi8")
+blend_point_1/pos = -1.0
+blend_mode = 1
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k042p"]
 animation = &"shield_bash_right"
 
@@ -118,10 +131,18 @@ blend_mode = 1
 switch_mode = 2
 advance_mode = 2
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wrp5p"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_is0d0"]
+switch_mode = 2
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_5xxnu"]
+states/tank_ground_slam/node = SubResource("AnimationNodeBlendSpace1D_wrp5p")
+states/tank_ground_slam/position = Vector2(405.45325, 148.79999)
 states/tank_shield_bash/node = SubResource("AnimationNodeBlendSpace1D_k042p")
 states/tank_shield_bash/position = Vector2(405.19998, 48.8)
-transitions = ["Start", "tank_shield_bash", SubResource("AnimationNodeStateMachineTransition_k042p"), "tank_shield_bash", "End", SubResource("AnimationNodeStateMachineTransition_5xxnu")]
+transitions = ["Start", "tank_shield_bash", SubResource("AnimationNodeStateMachineTransition_k042p"), "tank_shield_bash", "End", SubResource("AnimationNodeStateMachineTransition_5xxnu"), "Start", "tank_ground_slam", SubResource("AnimationNodeStateMachineTransition_wrp5p"), "tank_ground_slam", "End", SubResource("AnimationNodeStateMachineTransition_is0d0")]
 graph_offset = Vector2(78.866234, 0)
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bj7e2"]

@@ -109,15 +109,15 @@
 					],
 					"skill_points_cost": 1.0,
 					"skill_target_type": "aoe",
-					"skill_range": 3.0,
-					"skill_distance": 4.0,
+					"skill_range": 138.0,
+					"skill_distance": 66.0,
 					"damage": [
 						35.0,
 						45.0,
 						60.0,
 						80.0
 					],
-					"cc_effect": "silence",
+					"cc_effect": "blind",
 					"cc_duration": 3.5,
 					"icon_path": "res://assets/sprites/skills/tank_ground_slam.png",
 					"active_scene_path": ""

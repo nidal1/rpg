@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://ey5rjl26iv7x" path="res://assets/sprites/player/Blue Units/Warrior/Warrior_Run.png" id="7_rrnyw"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://crlf2qqs5os2c" path="res://resources/player/player_animation_node_state_machine.tres" id="9_skrpl"]
 [ext_resource type="Texture2D" uid="uid://blyd20beovb1m" path="res://assets/sprites/skills/shield_bash.png" id="10_p6xni"]
+[ext_resource type="Texture2D" uid="uid://dakuvd2ujvxgx" path="res://assets/sprites/skills/ground_slam.png" id="10_t1buc"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ovg4i"]
 atlas = ExtResource("3_skrpl")
@@ -235,21 +236,6 @@ animations = [{
 "speed": 6.0
 }]
 
-[sub_resource type="Animation" id="Animation_p6xni"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("SkillsAnimatedSprite:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(62, -49)]
-}
-
 [sub_resource type="Animation" id="Animation_1murt"]
 resource_name = "attack1_left"
 step = 0.1
@@ -456,6 +442,230 @@ tracks/3/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_6bvwb"]
+resource_name = "ground_slam_left"
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite:animation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"attack1_right"]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimatedSprite:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.29999995, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite:flip_h")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SkillsAnimatedSprite:animation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"ground_slam"]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("SkillsAnimatedSprite:frame")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("SkillsAnimatedSprite:flip_h")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("SkillsAnimatedSprite:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -49)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("SkillHitbox:monitoring")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.6589, 0.7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("SkillHitbox/CollisionShape2D:shape:radius")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [138.0]
+}
+
+[sub_resource type="Animation" id="Animation_115v5"]
+resource_name = "ground_slam_right"
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite:animation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"attack1_right"]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimatedSprite:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.29999995, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimatedSprite:flip_h")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SkillsAnimatedSprite:animation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"ground_slam"]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("SkillsAnimatedSprite:frame")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("SkillsAnimatedSprite:flip_h")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("SkillsAnimatedSprite:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -49)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("SkillHitbox:monitoring")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0.6589, 0.7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("SkillHitbox/CollisionShape2D:shape:radius")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [138.0]
 }
 
 [sub_resource type="Animation" id="Animation_8akj5"]
@@ -684,10 +894,10 @@ tracks/4/path = NodePath("SkillsAnimatedSprite:frame")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.3, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004, 0.95),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+"values": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -796,10 +1006,10 @@ tracks/4/path = NodePath("SkillsAnimatedSprite:frame")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.3, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004, 0.95),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.90000004, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+"values": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -852,11 +1062,12 @@ tracks/8/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_115v5"]
 _data = {
-&"RESET": SubResource("Animation_p6xni"),
 &"attack1_left": SubResource("Animation_1murt"),
 &"attack1_right": SubResource("Animation_3m0ly"),
 &"attack2_left": SubResource("Animation_5sj0x"),
 &"attack2_right": SubResource("Animation_y7ulx"),
+&"ground_slam_left": SubResource("Animation_6bvwb"),
+&"ground_slam_right": SubResource("Animation_115v5"),
 &"idle_left": SubResource("Animation_8akj5"),
 &"idle_right": SubResource("Animation_d23qq"),
 &"run_left": SubResource("Animation_bj7e2"),
@@ -870,6 +1081,58 @@ radius = 66.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_6bvwb"]
 radius = 66.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h8ep3"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(176, 0, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uky08"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(352, 0, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pftl2"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(528, 0, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x70tb"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 0, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c1q2e"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(0, 80, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tyhsb"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(176, 80, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o4e2n"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(352, 80, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a2tpx"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(528, 80, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_anivp"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 80, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rrk8r"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 240, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s25x1"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 400, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mexxp"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 560, 176, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qa418"]
+atlas = ExtResource("10_t1buc")
+region = Rect2(704, 640, 176, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_115v5"]
 atlas = ExtResource("10_p6xni")
@@ -963,6 +1226,56 @@ region = Rect2(1040, 896, 208, 112)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h8ep3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uky08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pftl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x70tb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c1q2e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tyhsb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o4e2n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a2tpx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_anivp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rrk8r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s25x1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mexxp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qa418")
+}],
+"loop": false,
+"name": &"ground_slam",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_115v5")
 }, {
 "duration": 1.0,
@@ -1044,9 +1357,7 @@ visible = false
 y_sort_enabled = true
 sprite_frames = SubResource("SpriteFrames_6bvwb")
 animation = &"attack1_right"
-frame = 3
 offset = Vector2(0, -33)
-flip_h = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="10" unique_id=1083856179]
 libraries/ = SubResource("AnimationLibrary_115v5")
@@ -1061,6 +1372,7 @@ parameters/basic_attack/BasicAttackStateMachine/attack2/attack_speed/scale = 1.0
 parameters/basic_attack/BasicAttackStateMachine/attack2/BlendSpace1D/blend_position = 0.0
 parameters/idle/blend_position = 0.9974874
 parameters/run/blend_position = 0.0
+parameters/skill_attack/tank_ground_slam/blend_position = 0.0
 parameters/skill_attack/tank_shield_bash/blend_position = 0.0
 
 [node name="Hitbox" type="Area2D" parent="." index="12" unique_id=1548669193]
@@ -1089,7 +1401,6 @@ position = Vector2(62, -49)
 scale = Vector2(2.1999998, 2.1999998)
 sprite_frames = SubResource("SpriteFrames_h8ep3")
 animation = &"shield_bash"
-frame = 13
 flip_h = true
 
 [connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
